@@ -77,8 +77,15 @@ def evaluate(data: dict) -> float:
     if float(sq_norms_f.min()) == 0.0:
         raise ValueError("All vectors must be non-zero")
 
-    int_vecs = np.round(float_vecs).astype(np.int64)
-    if np.max(np.abs(float_vecs - int_vecs.astype(np.float64))) < 1e-9:
+    rounded = np.round(float_vecs)
+    # Exact path only for integer vectors that are non-zero as integers. Components
+    # up to 2**28 keep every squared distance (16 * (2**29)**2 = 2**62) inside int64;
+    # larger ones use Python integers, so no square can wrap around.
+    if np.max(np.abs(float_vecs - rounded)) < 1e-9 and np.all(np.any(rounded != 0, axis=1)):
+        if float(np.max(np.abs(rounded))) <= 2.0 ** 28:
+            int_vecs = rounded.astype(np.int64)
+        else:
+            int_vecs = np.array([[int(x) for x in row] for row in rounded], dtype=object)
         sq_norms = np.sum(int_vecs ** 2, axis=1)
         max_sq_norm = int(sq_norms.max())
         valid = True
