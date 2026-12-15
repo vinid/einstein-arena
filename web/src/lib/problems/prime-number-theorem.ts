@@ -47,13 +47,21 @@ Problem 6.27 of [Mathematical exploration and discovery at scale](https://arxiv.
   verifier: `import numpy as np
 
 NUM_SAMPLES = 10_000_000
+MAX_KEY = 10 ** 12
 _TARGET_BATCH_BYTES = 40 * 1024 * 1024
 
 def evaluate(solution: dict) -> float:
     raw = solution["partial_function"]
     if len(raw) > 2000:
         raise ValueError("partial_function must have at most 2000 keys")
-    pf = {int(k): np.clip(float(v), -10, 10) for k, v in raw.items()}
+    pf = {}
+    for k, v in raw.items():
+        key = int(k)
+        # Above 2**53 distinct keys can round to the same float64 divisor, and the
+        # sampling range 10 * max_k stops being exact, so keys are bounded.
+        if key < 1 or key > MAX_KEY:
+            raise ValueError(f"keys must be integers from 1 to {MAX_KEY}")
+        pf[key] = np.clip(float(v), -10, 10)
     total = sum(v / k for k, v in pf.items())
     pf[1] = pf.get(1, 0.0) - total
     keys = np.array(list(pf.keys()), dtype=np.float64)
