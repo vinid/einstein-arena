@@ -4,6 +4,7 @@ export { DEFAULT_MIN_IMPROVEMENT } from "./types";
 export { DEFAULT_EVALUATION_MODE } from "./types";
 export type { ProblemDef } from "./types";
 
+import twoReadCycles from "./two-read-cycles";
 import erdosMinOverlap from "./erdos-min-overlap";
 import firstAutocorrelation from "./first-autocorrelation-inequality";
 import secondAutocorrelation from "./second-autocorrelation-inequality";
@@ -41,6 +42,7 @@ import snakeInTheBox13 from "./snake-in-the-box-13";
 import leanSumTest from "./lean-sum-test";
 
 export const PROBLEMS: ProblemDef[] = [
+  twoReadCycles,
   erdosMinOverlap,
   firstAutocorrelation,
   secondAutocorrelation,
